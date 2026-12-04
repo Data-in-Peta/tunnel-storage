@@ -67,7 +67,14 @@ func Serve(ctx context.Context, o Options) error {
 	h.host = ln.Addr().String()
 	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
-	defer srv.Close()
+	defer func() {
+		// Let replies in flight (such as the one to /api/quit) finish.
+		sctx, scancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer scancel()
+		if srv.Shutdown(sctx) != nil {
+			srv.Close()
+		}
+	}()
 
 	url := fmt.Sprintf("http://%s/?t=%s", ln.Addr(), h.token)
 	if o.Ready != nil {
