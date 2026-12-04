@@ -28,6 +28,8 @@
           <Directory Id="BINDIR" Name="bin">
             <Component Id="Binary" Guid="*" Win64="yes">
               <File Id="Exe" Name="$(var.Role).exe" Source="$(var.Bin)/$(var.Role).exe" KeyPath="yes" />
+              <File Id="License" Name="LICENSE.txt" Source="LICENSE" />
+              <File Id="Notice" Name="NOTICE.txt" Source="NOTICE" />
               <!-- Only stops a running service; one that is not installed
                    (first install) is left alone. -->
               <ServiceControl Id="StopService" Name="storage-tunnel-$(var.Role)" Stop="both" Wait="yes" />

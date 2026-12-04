@@ -7,9 +7,10 @@ platform: linux
 version: ${PKG_VERSION}
 section: net
 priority: optional
-maintainer: storage-tunnel
+maintainer: Data in Peta
+vendor: Data in Peta
 description: "Storage agent of storage-tunnel: shares local folders with client PCs through the relay"
-license: Proprietary
+license: Apache-2.0
 contents:
   - src: ${BIN_DIR}/storage
     dst: /opt/storage-tunnel/bin/storage
@@ -23,6 +24,10 @@ contents:
     type: config|noreplace
   - src: configs/storage.example.yaml
     dst: /usr/share/doc/storage-tunnel-storage/storage.example.yaml
+  - src: LICENSE
+    dst: /usr/share/doc/storage-tunnel-storage/LICENSE
+  - src: NOTICE
+    dst: /usr/share/doc/storage-tunnel-storage/NOTICE
 scripts:
   postinstall: packaging/nfpm/postinstall-storage.sh
   preremove: packaging/nfpm/preremove-storage.sh

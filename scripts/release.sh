@@ -57,7 +57,7 @@ for dir in dist/linux-amd64 dist/linux-arm64 dist/windows-amd64; do
   cp -r "${dir}/." "${stage}/${name}/"
   mkdir -p "${stage}/${name}/configs"
   cp configs/*.example.yaml "${stage}/${name}/configs/"
-  cp README.md "${stage}/${name}/"
+  cp README.md LICENSE NOTICE "${stage}/${name}/"
   if [[ "$plat" == windows-* ]]; then
     (cd "$stage" && zip -qr - "$name") > "${pkg}/${name}.zip"
   else

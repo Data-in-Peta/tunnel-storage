@@ -52,6 +52,7 @@ and restarts automatically.
 - [Testing](#testing)
 - [Limitations](#limitations)
 - [Building](#building)
+- [License](#license)
 
 ## Features
 
@@ -672,3 +673,12 @@ scripts/build.sh          # all binaries for linux/amd64, linux/arm64, windows/a
 Each `dist/<os>-<arch>/` folder holds the binaries, an `install-deps`
 script and its `deps/`. Copy the folder to the target machine. For signed
 packages and auto-update see [Packages and updates](#packages-and-updates).
+
+## License
+
+Copyright 2026 Data in Peta. Author: Arpana Shrivastva.
+
+Licensed under the [Apache License, Version 2.0](LICENSE): you may download,
+use, change and share the source code and the programs. Anyone who shares
+this software or work built from it, as source or as programs, must keep the
+[NOTICE](NOTICE) file and give credit to **Data in Peta**.

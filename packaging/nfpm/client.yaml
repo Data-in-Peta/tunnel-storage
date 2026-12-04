@@ -7,9 +7,10 @@ platform: linux
 version: ${PKG_VERSION}
 section: net
 priority: optional
-maintainer: storage-tunnel
+maintainer: Data in Peta
+vendor: Data in Peta
 description: "Client agent of storage-tunnel: shows shared folders as local drives (FUSE)"
-license: Proprietary
+license: Apache-2.0
 depends:
   - fuse3
 contents:
@@ -25,6 +26,10 @@ contents:
     type: config|noreplace
   - src: configs/client.example.yaml
     dst: /usr/share/doc/storage-tunnel-client/client.example.yaml
+  - src: LICENSE
+    dst: /usr/share/doc/storage-tunnel-client/LICENSE
+  - src: NOTICE
+    dst: /usr/share/doc/storage-tunnel-client/NOTICE
 scripts:
   postinstall: packaging/nfpm/postinstall-client.sh
   preremove: packaging/nfpm/preremove-client.sh
