@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package transport opens the TCP or TLS link between an agent and the
 // public server.
 package transport

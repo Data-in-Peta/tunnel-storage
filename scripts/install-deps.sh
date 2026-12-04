@@ -1,4 +1,6 @@
 #!/bin/sh
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Installs FUSE 3, needed by "client" to show storages as drives, from the
 # packages next to this script (no internet needed). Run as root.
 set -e

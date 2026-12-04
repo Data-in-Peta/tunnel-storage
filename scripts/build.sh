@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Builds server, storage and client for Linux and Windows into dist/ and
 # bundles the runtime dependencies (FUSE 3 / WinFsp) with install scripts.
 set -euo pipefail
@@ -11,6 +13,8 @@ LDFLAGS="-s -w -X storage-tunnel/internal/version.Version=${VERSION} -X storage-
 if [[ -f packaging/release.pub ]]; then
   LDFLAGS="${LDFLAGS} -X storage-tunnel/internal/update.PublicKey=$(tr -d '[:space:]' < packaging/release.pub)"
 fi
+
+echo "Data in Peta - tunnel-storage build ${VERSION} (commit ${COMMIT})"
 
 ./scripts/fetch-deps.sh
 

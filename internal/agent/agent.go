@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package agent maintains the outbound connection from the storage and
 // client binaries to the public server, reconnecting with backoff.
 package agent

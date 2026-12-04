@@ -1,3 +1,5 @@
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Runs the file operations of one matrix case on a Windows client through
 # its mounted drive and prints key=value results.
 param(

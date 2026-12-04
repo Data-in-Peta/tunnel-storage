@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package e2e encrypts client <-> storage streams end to end, so the relay
 // server only forwards ciphertext. Both sides authenticate with the
 // ed25519 key behind their machine ID; no certificate authority is involved.

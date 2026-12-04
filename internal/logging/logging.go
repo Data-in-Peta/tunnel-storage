@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package logging builds the structured logger shared by all binaries.
 //
 // Everything at the configured level goes to stderr (the console or the

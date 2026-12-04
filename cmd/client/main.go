@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Command client runs on the PC that uses remote folders. One client can use
 // several storage machines through one server, and keeps working while a
 // storage is offline by queueing changes (store-and-forward).

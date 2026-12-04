@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package config defines and loads the YAML configuration for the three
 // binaries: server (public relay), storage and client.
 package config

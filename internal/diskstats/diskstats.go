@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package diskstats reports the size and free space of the filesystem
 // holding a path, as shown by df (Linux) or Explorer (Windows).
 package diskstats

@@ -1,3 +1,5 @@
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Client PC. Normally created by: client init -server <server-ip>
 # Storages and shares granted to this PC are added automatically.
 name: client-pc

@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package cli provides the small subcommand dispatcher shared by the
 // server, storage and client binaries.
 package cli
@@ -9,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"runtime"
 	"strings"
 	"time"
 
@@ -32,12 +36,13 @@ func Main(prog, summary string, cmds []Command) {
 		Name:  "version",
 		Usage: "print version information",
 		Run: func([]string) error {
-			fmt.Printf("%s %s\n", prog, version.String())
+			Banner(os.Stdout, fmt.Sprintf("%s %s", prog, version.String()))
 			return nil
 		},
 	})
 	usage := func() {
-		fmt.Fprintf(os.Stderr, "%s - %s\n\nUsage:\n  %s <command> [flags]\n\nCommands:\n", prog, summary, prog)
+		Banner(os.Stderr, fmt.Sprintf("%s - %s", prog, summary))
+		fmt.Fprintf(os.Stderr, "\nUsage:\n  %s <command> [flags]\n\nCommands:\n", prog)
 		for _, c := range cmds {
 			if c.Usage == "" {
 				continue // internal command
@@ -78,6 +83,19 @@ func Main(prog, summary string, cmds []Command) {
 	fmt.Fprintf(os.Stderr, "%s: unknown command %q\n\n", prog, name)
 	usage()
 	os.Exit(2)
+}
+
+// Banner prints the Data in Peta logo and organization name above line,
+// in the logo's teal when f is a terminal that shows colours.
+func Banner(f *os.File, line string) {
+	teal, bold, reset := "", "", ""
+	if fi, err := f.Stat(); err == nil && fi.Mode()&os.ModeCharDevice != 0 &&
+		runtime.GOOS != "windows" && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" {
+		teal, bold, reset = "\x1b[1;38;2;0;216;202m", "\x1b[1m", "\x1b[0m"
+	}
+	fmt.Fprintf(f, "%s ╭──────╮%s\n", teal, reset)
+	fmt.Fprintf(f, "%s │  DP  │%s  %s%s%s\n", teal, reset, bold, version.Organization, reset)
+	fmt.Fprintf(f, "%s ╰──────╯%s  %s\n", teal, reset, line)
 }
 
 // Flags returns a FlagSet with the standard -config flag.

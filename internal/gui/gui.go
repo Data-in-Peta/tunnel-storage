@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package gui is the settings window of the client and storage programs: a
 // small page served on the loopback interface and shown in an app window
 // (Microsoft Edge on Windows) or the default browser.
@@ -21,6 +24,9 @@ import (
 	"sync"
 	"time"
 )
+
+//go:embed logo.svg
+var logo []byte
 
 //go:embed index.html
 var page []byte
@@ -149,6 +155,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+	if r.URL.Path == "/logo.svg" && r.Method == http.MethodGet {
+		// The Data in Peta logo is public: no token needed.
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Write(logo)
+		return
+	}
 	if r.URL.Path == "/" && r.Method == http.MethodGet {
 		if !h.valid(r.URL.Query().Get("t")) {
 			http.Error(w, "this window link has expired; open the settings again", http.StatusForbidden)

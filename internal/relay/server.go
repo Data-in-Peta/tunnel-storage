@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package relay is the public server. Storage and client agents dial it and
 // prove their ID by signing a challenge. Each storage announces which client
 // IDs it shares with; the relay routes a client's streams only to storages

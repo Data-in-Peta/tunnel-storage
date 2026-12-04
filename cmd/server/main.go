@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Command server is the public relay that storage and client machines dial.
 package main
 

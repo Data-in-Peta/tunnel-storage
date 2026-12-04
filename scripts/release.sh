@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Builds a signed release into dist/release/<version>/:
 #   <role>-<os>-<arch>[.exe]     binaries, plus manifest.json + manifest.sig
 #                                (publish on the relay: server publish <folder>)
@@ -28,6 +30,7 @@ if [[ ! -f "$KEY" ]]; then
   exit 1
 fi
 
+echo "Data in Peta - tunnel-storage release ${VERSION}"
 VERSION="$VERSION" ./scripts/build.sh
 
 out="dist/release/${VERSION}"
@@ -91,7 +94,7 @@ else
 fi
 
 echo
-echo "Release ${VERSION} in ${out}:"
+echo "Data in Peta - release ${VERSION} in ${out}:"
 ls -1 "$out" "$pkg" | sed 's/^/  /'
 echo
 echo "Offer it to the agents: copy ${out} to the server, then: server publish <folder>"

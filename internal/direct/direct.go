@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package direct connects clients straight to a storage on the same
 // network, bypassing the relay server, and falls back to the relay when
 // that is not possible.

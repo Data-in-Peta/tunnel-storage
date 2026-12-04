@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package transfer moves file data between client and storage in parallel.
 //
 // A Pool owns a fixed number of worker goroutines (8 by default). Each

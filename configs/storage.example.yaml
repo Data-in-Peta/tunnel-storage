@@ -1,3 +1,5 @@
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Storage machine. Normally created and edited by:
 #   storage share <folder> -client <client-ID> -server <server-ip>
 # A running "storage run" picks up edits to this file automatically.

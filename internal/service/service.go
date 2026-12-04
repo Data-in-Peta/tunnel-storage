@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package service installs the agents as system services that start at
 // boot and are restarted automatically if they stop (systemd on Linux, the
 // Service Control Manager on Windows), and lets "run" react to service stop

@@ -1,4 +1,6 @@
 #!/bin/bash
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Runs the file operations of one matrix case on a Linux client through its
 # mounted folder and prints key=value results.
 # Usage: client-ops.sh <root> [size-MiB] [file-to-read-back]

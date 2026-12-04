@@ -1,4 +1,6 @@
 #!/bin/bash
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Permutation test on the real devices: every client (Linux mount, Windows
 # drives) x main/replica encryption x file operation, plus replica down and
 # back, main storage offline and server restart. Checks the result on both

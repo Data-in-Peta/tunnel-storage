@@ -1,3 +1,5 @@
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Public server. Normally created by: server init -public <ip>
 public_address: 203.0.113.10:7443
 listen: ":7443"

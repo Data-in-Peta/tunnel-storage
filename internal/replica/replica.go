@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package replica keeps a client's transfer pool copying writes to the
 // healthy replicas of each folder, as reported by the server's directory.
 package replica

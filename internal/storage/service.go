@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package storage serves file operations for the shared folders. Each
 // share lists the client IDs allowed to use it. Every path is resolved
 // through os.Root, so requests cannot reach outside a share (including via

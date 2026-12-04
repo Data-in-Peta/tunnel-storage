@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # Downloads the runtime dependencies bundled into dist/ by build.sh:
 #   Linux:   FUSE 3 (fusermount3 + libfuse3) for Debian 11/12/13, amd64 + arm64
 #   Windows: WinFsp (the Windows FUSE driver)

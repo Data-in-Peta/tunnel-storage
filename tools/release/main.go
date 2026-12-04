@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Command release creates the release signing key and signs release
 // manifests. Used by scripts/release.sh:
 //

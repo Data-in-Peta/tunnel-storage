@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package outbox implements store-and-forward for a client: changes made
 // while a storage is offline are queued on local disk and delivered in
 // order when it comes back.

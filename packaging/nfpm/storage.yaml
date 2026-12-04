@@ -1,3 +1,5 @@
+# Organization: Data in Peta
+# Author: Arpana Shrivastva
 # nfpm package definition (scripts/release.sh fills the variables).
 name: storage-tunnel-storage
 arch: ${PKG_ARCH}

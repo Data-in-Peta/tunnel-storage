@@ -1,13 +1,18 @@
 <!doctype html>
+<!-- Organization: Data in Peta | Author: Arpana Shrivastva -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>{{TITLE}}</title>
+<title>{{TITLE}} · Data in Peta</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
   :root { --bg:#f4f6f9; --card:#fff; --line:#dde2ea; --text:#1d2633; --mute:#667085; --accent:#2563eb; --ok:#15803d; --bad:#b42318; --warn:#b54708; }
   * { box-sizing: border-box; }
   body { margin:0; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
   header { background:#1e293b; color:#fff; padding:14px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  header .brand { display:flex; align-items:center; gap:12px; }
+  header .brand img { width:38px; height:38px; display:block; }
+  header .org { color:#5eead4; font-size:11px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; }
   header h1 { font-size:17px; margin:0; font-weight:600; }
   header .sub { color:#cbd5e1; font-size:12px; }
   .idbox { margin-left:auto; display:flex; align-items:center; gap:8px; background:#0f172a; padding:6px 10px; border-radius:6px; }
@@ -50,7 +55,7 @@
 </head>
 <body>
 <header>
-  <div><h1 id="title">{{TITLE}}</h1><div class="sub" id="sub"></div></div>
+  <div class="brand"><img src="/logo.svg" alt="Data in Peta"><div><div class="org">Data in Peta</div><h1 id="title">{{TITLE}}</h1><div class="sub" id="sub"></div></div></div>
   <div class="idbox"><span class="small" id="idlabel">ID</span><code id="myid"></code><button class="b s" onclick="copy(S.id)">Copy</button></div>
   <button class="b" onclick="quit()">Close</button>
 </header>

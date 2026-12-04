@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package identity gives every storage and client machine a key pair and a
 // short, human-friendly ID derived from the public key. Machines prove they
 // own their ID by signing a challenge from the server, so an ID can be

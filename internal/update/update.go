@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package update installs new releases of the agents. A release is a
 // manifest listing one binary per role and platform with its size and
 // SHA-256, signed with the project's ed25519 release key. Binaries only

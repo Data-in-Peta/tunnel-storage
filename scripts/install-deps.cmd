@@ -1,4 +1,6 @@
 @echo off
+rem Organization: Data in Peta
+rem Author: Arpana Shrivastva
 rem Installs WinFsp, needed by client.exe to show storages as drives, from
 rem the installer next to this script (no internet needed). Run as Administrator.
 setlocal

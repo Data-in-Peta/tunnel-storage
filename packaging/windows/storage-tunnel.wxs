@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Organization: Data in Peta | Author: Arpana Shrivastva -->
 <!--
   Windows installer for one agent (client or storage), WiX 3 syntax so that
   both WiX 3 (candle/light) and msitools' wixl can build it:

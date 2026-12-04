@@ -1,3 +1,6 @@
+// Organization: Data in Peta
+// Author: Arpana Shrivastva
+
 // Package mount shows a storage's shared folder as a local partition: a
 // FUSE file system on Linux, so normal tools (ls, cp, df, file managers)
 // work on it. Size, used and free space come from the storage's disk.
