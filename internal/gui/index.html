@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --line:#dde2ea; --text:#1d2633; --mute:#667085; --accent:#2563eb; --ok:#15803d; --bad:#b42318; --warn:#b54708; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:#1e293b; color:#fff; padding:14px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  header .sub { color:#cbd5e1; font-size:12px; }
+  .idbox { margin-left:auto; display:flex; align-items:center; gap:8px; background:#0f172a; padding:6px 10px; border-radius:6px; }
+  .idbox code { font-size:13px; letter-spacing:.3px; white-space:nowrap; }
+  nav { display:flex; gap:2px; padding:0 22px; background:#fff; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:11px 16px; font:inherit; cursor:pointer; color:var(--mute); border-bottom:2px solid transparent; }
+  nav button.on { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  main { padding:18px 22px 60px; max-width:1100px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .card h3 { margin:0 0 4px; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .mute { color:var(--mute); }
+  .small { font-size:12px; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; }
+  th, td { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:middle; }
+  th { font-weight:600; color:var(--mute); font-size:12px; border-top:0; }
+  input[type=text], select { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:5px; min-width:0; }
+  input[type=text] { width:100%; }
+  button.b { font:inherit; padding:5px 12px; border-radius:5px; border:1px solid var(--line); background:#fff; cursor:pointer; white-space:nowrap; }
+  button.b:hover { border-color:var(--accent); }
+  button.p { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.d { color:var(--bad); }
+  button.s { padding:2px 8px; font-size:12px; }
+  header button.b { background:#334155; border-color:#475569; color:#fff; }
+  .pill { font-size:11px; padding:1px 8px; border-radius:10px; background:#eef2f7; color:var(--mute); font-weight:500; }
+  .pill.ok { background:#dcfce7; color:var(--ok); } .pill.bad { background:#fee4e2; color:var(--bad); } .pill.warn { background:#fef0c7; color:var(--warn); }
+  .grid { display:grid; grid-template-columns: 220px 1fr; gap:10px 16px; align-items:center; max-width:760px; }
+  .grid label { color:var(--mute); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row > input[type=text] { flex:1; min-width:160px; width:auto; }
+  .secret { font-family:Consolas, monospace; font-size:12px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:6px; overflow:auto; font-size:12px; white-space:pre; }
+  #toast { position:fixed; right:18px; bottom:18px; max-width:520px; padding:10px 14px; border-radius:6px; color:#fff; background:#1e293b; display:none; white-space:pre-wrap; box-shadow:0 4px 18px rgba(0,0,0,.2); }
+  #toast.err { background:var(--bad); }
+  .banner { background:#fef0c7; border:1px solid #fedf89; color:#7a2e0e; padding:9px 12px; border-radius:6px; margin-bottom:14px; }
+  dialog { border:1px solid var(--line); border-radius:8px; padding:18px; min-width:460px; }
+  dialog h3 { margin-top:0; }
+  dialog .grid { grid-template-columns: 150px 1fr; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">{{TITLE}}</h1><div class="sub" id="sub"></div></div>
+  <div class="idbox"><span class="small" id="idlabel">ID</span><code id="myid"></code><button class="b s" onclick="copy(S.id)">Copy</button></div>
+  <button class="b" onclick="quit()">Close</button>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="dlgform"></form></dialog>
+<script>
+const token = new URLSearchParams(location.search).get("t");
+let S = null, tab = "folders";
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "X-Token": token, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => ({ error: "HTTP " + r.status }));
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+async function load() {
+  try { S = await api("/api/state"); render(); } catch (e) { toast(e.message, true); }
+}
+async function act(action, args, okText) {
+  try {
+    const r = await api("/api/do", { action, args: args || {} });
+    toast((r && r.message) || okText || "Saved.");
+    await load();
+    return r;
+  } catch (e) { toast(e.message, true); throw e; }
+}
+function toast(msg, err) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", err ? 12000 : 5000);
+}
+function copy(text) { navigator.clipboard.writeText(text).then(() => toast("Copied.")); }
+function quit() { api("/api/quit", {}).finally(() => { document.body.innerHTML = "<main><h2>Settings closed.</h2><p class='mute'>You can close this window.</p></main>"; window.close(); }); }
+setInterval(() => api("/api/ping").catch(() => {}), 3000);
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function h(html) { const d = document.createElement("div"); d.innerHTML = html; return d; }
+function pill(text, kind) { return `<span class="pill ${kind || ""}">${esc(text)}</span>`; }
+function opts(list, cur) { return list.map(v => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join(""); }
+
+function render() {
+  document.getElementById("myid").textContent = S.id || "(not created yet)";
+  document.getElementById("idlabel").textContent = S.role === "client" ? "Client ID" : "Storage ID";
+  document.getElementById("sub").textContent = `${S.name || ""} · server ${S.server || "not set"} · ${S.version}`;
+  const tabs = S.role === "client" ? [["folders", "Storages & drives"], ["settings", "Settings"], ["status", "Status"]]
+                                   : [["folders", "Shared folders"], ["settings", "Settings"], ["status", "Status"]];
+  document.getElementById("tabs").innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" onclick="tab='${k}';render()">${l}</button>`).join("");
+  const m = document.getElementById("main");
+  m.innerHTML = "";
+  if (!S.elevated) m.append(h(`<div class="banner">${S.os === "windows"
+    ? "Not running as administrator: changes may fail to save. Close this window and open the settings with “Run as administrator”."
+    : "Not running as root: changes to the service's config may fail to save. Start it with: sudo " + S.role + " gui"}</div>`));
+  for (const n of S.notes || []) m.append(h(`<div class="banner">${esc(n)}</div>`));
+  m.append(serviceCard());
+  if (tab === "settings") m.append(S.role === "client" ? clientSettings() : storageSettings());
+  else if (tab === "status") m.append(statusView());
+  else if (S.role === "client") clientFolders(m); else storageFolders(m);
+}
+
+function serviceCard() {
+  const st = S.service || "";
+  const kind = /running/i.test(st) ? "ok" : /not installed|stopped/i.test(st) ? "bad" : "warn";
+  return h(`<div class="card"><h3>Background service ${pill(st || "unknown", kind)}</h3>
+    <div class="row small mute">The service ${S.role === "client" ? "mounts the drives" : "shares the folders"} even when nobody is logged in; it picks up saved changes by itself.
+      <span style="margin-left:auto"></span>
+      ${/not installed/i.test(st) ? `<button class="b p" onclick="act('install')">Install service</button>` : `<button class="b" onclick="act('restart',{}, 'Service restarted.')">Restart service</button>`}
+    </div></div>`);
+}
+
+function statusView() {
+  const d = h(`<div class="card"><h3>Connection check</h3><p class="mute small">Asks the server what is online right now (takes a few seconds).</p>
+    <button class="b p" id="chk">Check now</button><pre id="out" style="margin-top:12px">Config file: ${esc(S.config)}</pre></div>`);
+  d.querySelector("#chk").onclick = async () => {
+    d.querySelector("#out").textContent = "Checking ...";
+    try { const r = await api("/api/do", { action: "status", args: {} }); d.querySelector("#out").textContent = r.message; }
+    catch (e) { d.querySelector("#out").textContent = e.message; }
+  };
+  return d;
+}
+
+// Opens a small form; fields: [name, label, value, type(text|check|select), options].
+function form(title, fields, submit, note) {
+  const f = document.getElementById("dlgform");
+  f.innerHTML = `<h3>${esc(title)}</h3>${note ? `<p class="mute small">${note}</p>` : ""}<div class="grid">` + fields.map(([n, l, v, t, o]) =>
+    `<label>${esc(l)}</label>` + (t === "check" ? `<input type="checkbox" name="${n}" ${v ? "checked" : ""}>`
+      : t === "select" ? `<select name="${n}">${opts(o, v)}</select>` : `<input type="text" name="${n}" value="${esc(v)}" placeholder="${esc(o || "")}">`)
+  ).join("") + `</div><div class="actions"><button class="b" value="cancel" formnovalidate>Cancel</button><button class="b p" value="ok">OK</button></div>`;
+  const d = document.getElementById("dlg");
+  d.onclose = async () => {
+    if (d.returnValue !== "ok") return;
+    const args = {};
+    for (const [n, , , t] of fields) { const el = f.elements[n]; args[n] = t === "check" ? (el.checked ? "true" : "false") : el.value.trim(); }
+    try { await submit(args); } catch (e) { /* shown already */ }
+  };
+  d.returnValue = ""; d.showModal();
+}
+
+// ---- storage ----
+function storageFolders(m) {
+  m.append(h(`<div class="row" style="margin-bottom:14px">
+    <button class="b p" onclick="addShare()">Share a folder…</button>
+    <button class="b" onclick="addReplica()">Keep copies of another storage's folder…</button></div>`));
+  if (!(S.shares || []).length) m.append(h(`<div class="card mute">No shared folders yet.</div>`));
+  for (const s of S.shares || []) {
+    const disk = s.diskState === "ok" ? pill("disk ok", "ok") : s.diskState ? pill(s.diskState, "bad") : "";
+    if (s.replicaOf) {
+      m.append(h(`<div class="card"><h3>${esc(s.name)} ${pill("copy of another storage's folder")} ${disk}</h3>
+        <div class="mute">${esc(s.path)}</div>
+        <div class="small" style="margin-top:6px">Folder-Replica-ID: <span class="secret">${esc(s.replicaOf)}</span></div>
+        <div class="row" style="margin-top:10px"><span style="margin-left:auto"></span><button class="b d" onclick="unshare(${esc(JSON.stringify(s.name))})">Stop keeping copies</button></div></div>`));
+      continue;
+    }
+    const rows = (s.clients || []).map(c => `<tr><td class="secret">${esc(c.id)}</td><td>${esc(c.drive)}</td><td>${c.readOnly ? "read-only" : "read-write"}</td>
+      <td style="text-align:right"><button class="b s" onclick='grant(${esc(JSON.stringify(s.name))}, ${esc(JSON.stringify(c))})'>Edit</button>
+      <button class="b s d" onclick='revoke(${esc(JSON.stringify(s.name))}, ${esc(JSON.stringify(c.id))})'>Remove</button></td></tr>`).join("");
+    m.append(h(`<div class="card"><h3>${esc(s.name)} ${s.readOnly ? pill("read-only") : ""} ${disk}</h3>
+      <div class="mute">${esc(s.path)} ${s.disk ? `<span class="small">· only served from ${esc(s.disk)}</span>` : ""}</div>
+      <div class="row small" style="margin-top:6px">Folder-Replica-ID:
+        <span class="secret" data-secret="${esc(s.replicaID)}">${s.replicaID ? "••••••••••••" : "(created when the service starts)"}</span>
+        ${s.replicaID ? `<button class="b s" onclick="reveal(this)">Show</button><button class="b s" onclick="copy(${esc(JSON.stringify(s.replicaID))})">Copy</button>` : ""}
+        <span class="mute">secret: give it only to storages that should keep copies</span></div>
+      <table><tr><th>Client ID</th><th>Drive name on the client</th><th>Access</th><th></th></tr>${rows || `<tr><td colspan=4 class="mute">No client may use this folder yet.</td></tr>`}</table>
+      <div class="row" style="margin-top:10px"><button class="b" onclick='grant(${esc(JSON.stringify(s.name))})'>Add client…</button>
+        <span style="margin-left:auto"></span><button class="b d" onclick="unshare(${esc(JSON.stringify(s.name))})">Stop sharing</button></div></div>`));
+  }
+}
+function reveal(btn) { const s = btn.previousElementSibling; s.textContent = s.dataset.secret; btn.remove(); }
+function addShare() {
+  form("Share a folder", [["path", "Folder", "", "text", S.os === "windows" ? "D:\\Data" : "/srv/data"], ["name", "Share name", "", "text", "default: folder name"],
+    ["client", "Client ID", "", "text", "optional; add more later"], ["drive", "Drive name", "", "text", "default: share name"], ["readonly", "Read-only", false, "check"],
+    ["anydisk", "Serve from any disk", false, "check"]],
+    a => act("share", a), "The folder is created if it is missing. Unless “any disk” is ticked it is only served from the disk it is on now.");
+}
+function addReplica() {
+  form("Keep copies of another storage's folder", [["path", "Folder for the copies", "", "text"], ["replicaid", "Folder-Replica-ID", "", "text", "from the original storage"],
+    ["name", "Share name", "", "text", "default: folder name"]], a => act("replicate", a));
+}
+function grant(share, c) {
+  form(c ? "Edit client" : "Add client to " + share, [["client", "Client ID", c ? c.id : "", "text"], ["drive", "Drive name", c ? c.drive : "", "text", "default: share name"],
+    ["readonly", "Read-only", c ? c.readOnly : false, "check"]], a => act("grant", { ...a, share }));
+}
+function revoke(share, id) { if (confirm(`Client ${id} can no longer use ${share}. Continue?`)) act("revoke", { share, client: id }); }
+function unshare(share) { if (confirm(`Stop sharing ${share}? The folder and its files stay on disk.`)) act("unshare", { share }); }
+function storageSettings() {
+  const x = S.settings;
+  const d = h(`<div class="card"><h3>Settings</h3><div class="grid" style="margin-top:10px">
+    <label>Storage name</label><input type="text" name="name" value="${esc(x.name)}">
+    <label>Server</label><input type="text" name="server" value="${esc(x.server)}" placeholder="IP or name of the relay server">
+    <label>Backup servers</label><input type="text" name="backups" value="${esc(x.backups)}" placeholder="optional, comma separated">
+    <label>End-to-end encryption</label><select name="encrypt">${opts(["on", "off"], x.encrypt)}</select>
+    <label>Compression</label><select name="compression">${opts(["on", "off"], x.compression)}</select>
+    <label>Direct LAN connections</label><input type="text" name="direct" value="${esc(x.direct)}" placeholder=":7444 or off">
+    <label>Updates</label><select name="updates">${opts(["notify", "auto", "off"], x.updates)}</select>
+    </div><p class="mute small">Compression only applies when the client asks for it (its own compression setting). Direct: the port clients on the same network connect to, or “off” for relay only.</p>
+    <div class="actions"><button class="b p" id="save">Save</button></div></div>`);
+  d.querySelector("#save").onclick = () => act("settings", collect(d));
+  return d;
+}
+function collect(d) { const a = {}; d.querySelectorAll("input,select").forEach(el => a[el.name] = el.type === "checkbox" ? String(el.checked) : el.value.trim()); return a; }
+
+// ---- client ----
+function clientFolders(m) {
+  if (!S.server) {
+    const d = h(`<div class="card"><h3>Connect to the server</h3><div class="row"><input type="text" id="srv" placeholder="server IP or name"><button class="b p" id="go">Connect</button></div></div>`);
+    d.querySelector("#go").onclick = () => act("init", { server: d.querySelector("#srv").value.trim() });
+    m.append(d);
+  }
+  if (!(S.storages || []).length) m.append(h(`<div class="card mute">No storage shares with this PC yet. Give the Client ID above to the storage owner; their folders appear here automatically.</div>`));
+  for (const st of S.storages || []) {
+    const rows = (st.mounts || []).map(mt => `<tr><td>${esc(mt.volume)} <span class="mute small">(${esc(mt.share)})</span></td>
+      <td>${mt.disabled ? pill("not mounted") : `<b>${esc(mt.target)}</b>`}</td><td>${mt.readOnly ? "read-only" : "read-write"}</td><td>${mt.replicas ? pill("replicated", "ok") : ""}</td>
+      <td style="text-align:right"><button class="b s" onclick='mountForm(${esc(JSON.stringify(st.id))}, ${esc(JSON.stringify(mt))})'>Change…</button></td></tr>`).join("");
+    m.append(h(`<div class="card"><h3>${esc(st.name)}</h3><div class="small mute">Storage ID <span class="secret">${esc(st.id)}</span></div>
+      <table><tr><th>Folder</th><th>${S.os === "windows" ? "Drive" : "Mounted at"}</th><th>Access</th><th>Replicas</th><th></th></tr>${rows || `<tr><td colspan=5 class="mute">No folders shared with this PC.</td></tr>`}</table>
+      <div class="row" style="margin-top:10px"><button class="b" onclick='renameForm(${esc(JSON.stringify(st.id))}, ${esc(JSON.stringify(st.name))})'>Rename…</button>
+      <span style="margin-left:auto"></span><button class="b d" onclick='forget(${esc(JSON.stringify(st.id))}, ${esc(JSON.stringify(st.name))})'>Remove</button></div></div>`));
+  }
+}
+function mountForm(id, mt) {
+  form("Drive for " + mt.volume, [["target", S.os === "windows" ? "Drive letter" : "Folder", mt.target, "text", S.os === "windows" ? "R:" : "/mnt/share"], ["mount", "Mount it", !mt.disabled, "check"]],
+    a => act("mount", { storage: id, share: mt.share, target: a.target, disabled: a.mount === "true" ? "false" : "true" }));
+}
+function renameForm(id, name) { form("Rename storage", [["name", "Name", name, "text"]], a => act("rename", { storage: id, name: a.name })); }
+function forget(id, name) {
+  const again = S.settings.autoAccept === "on" ? " It comes back automatically while it still shares with this PC (turn off “Add storages automatically” to prevent that)." : "";
+  if (confirm(`Remove ${name} and unmount its drives?${again}`)) act("forget", { storage: id });
+}
+function clientSettings() {
+  const x = S.settings;
+  const d = h(`<div class="card"><h3>Settings</h3><div class="grid" style="margin-top:10px">
+    <label>PC name</label><input type="text" name="name" value="${esc(x.name)}">
+    <label>Server</label><input type="text" name="server" value="${esc(x.server)}" placeholder="IP or name of the relay server">
+    <label>Backup servers</label><input type="text" name="backups" value="${esc(x.backups)}" placeholder="optional, comma separated">
+    <label>Add storages automatically</label><select name="autoAccept">${opts(["on", "off"], x.autoAccept)}</select>
+    <label>Compression</label><select name="compression">${opts(["auto", "on", "off"], x.compression)}</select>
+    <label>Direct LAN connections</label><select name="direct">${opts(["on", "off"], x.direct)}</select>
+    <label>Parallel transfers per storage</label><input type="text" name="workers" value="${esc(x.workers)}">
+    <label>Updates</label><select name="updates">${opts(["notify", "auto", "off"], x.updates)}</select>
+    </div><p class="mute small">Compression: auto = through the relay only (fast LANs gain nothing), on = also on direct connections, off = never. The storage can refuse compression too.</p>
+    <div class="actions"><button class="b p" id="save">Save</button></div></div>`);
+  d.querySelector("#save").onclick = () => act("settings", collect(d));
+  return d;
+}
+
+S = {{STATE}};
+if (S) render(); else load();
+</script>
+</body>
+</html>

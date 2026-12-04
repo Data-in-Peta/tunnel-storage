@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows installer for one agent (client or storage), WiX 3 syntax so that
+  both WiX 3 (candle/light) and msitools' wixl can build it:
+
+    wixl -a x64 -D Role=client -D Version=1.0.0 -D Bin=dist/windows-amd64 \
+         -D UpgradeCode=5E650A98-0998-45D4-A4C4-BFB069A8B80E -o client.msi storage-tunnel.wxs
+
+  scripts/release.sh passes the right values. The installer puts the binary
+  in Program Files\storage-tunnel\bin, adds that folder to PATH, adds a
+  Start menu entry for the settings window and, on an
+  upgrade, stops the service and starts it again afterwards. WinFsp (needed
+  by the client for its drives) is installed separately with
+  install-deps.cmd, as an MSI cannot contain another MSI.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="storage-tunnel $(var.Role)" Language="1033" Version="$(var.Version)"
+           Manufacturer="storage-tunnel" UpgradeCode="$(var.UpgradeCode)">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="storage-tunnel $(var.Role) $(var.Version)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of storage-tunnel $(var.Role) is already installed." />
+    <Media Id="1" Cabinet="files.cab" EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="APPDIR" Name="storage-tunnel">
+          <Directory Id="BINDIR" Name="bin">
+            <Component Id="Binary" Guid="*" Win64="yes">
+              <File Id="Exe" Name="$(var.Role).exe" Source="$(var.Bin)/$(var.Role).exe" KeyPath="yes" />
+              <!-- Only stops a running service; one that is not installed
+                   (first install) is left alone. -->
+              <ServiceControl Id="StopService" Name="storage-tunnel-$(var.Role)" Stop="both" Wait="yes" />
+            </Component>
+            <Component Id="Path" Guid="*" Win64="yes">
+              <RegistryValue Root="HKLM" Key="Software\storage-tunnel\$(var.Role)" Name="InstallDir"
+                             Type="string" Value="[BINDIR]" KeyPath="yes" />
+              <Environment Id="PathEntry" Name="PATH" Value="[BINDIR]" Action="set" Part="last" System="yes" Permanent="no" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="MenuDir" Name="storage-tunnel">
+          <Component Id="Shortcut" Guid="*" Win64="yes">
+            <!-- The settings window: IDs, folders, drives and settings. -->
+            <Shortcut Id="SettingsShortcut" Name="storage-tunnel $(var.Role) settings"
+                      Description="IDs, folders, drives and settings of storage-tunnel $(var.Role)"
+                      Target="[BINDIR]$(var.Role).exe" Arguments="gui" WorkingDirectory="BINDIR" Show="minimized" />
+            <RemoveFolder Id="RemoveMenuDir" On="uninstall" />
+            <RegistryValue Root="HKLM" Key="Software\storage-tunnel\$(var.Role)" Name="Shortcut"
+                           Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="storage-tunnel $(var.Role)" Level="1">
+      <ComponentRef Id="Binary" />
+      <ComponentRef Id="Path" />
+      <ComponentRef Id="Shortcut" />
+    </Feature>
+
+    <!-- Start the service again after an upgrade (does nothing if it was
+         never installed with "$(var.Role) install"). -->
+    <CustomAction Id="StartService" Directory="BINDIR" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[SystemFolder]sc.exe&quot; start storage-tunnel-$(var.Role)" />
+    <InstallExecuteSequence>
+      <Custom Action="StartService" Before="InstallFinalize">NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

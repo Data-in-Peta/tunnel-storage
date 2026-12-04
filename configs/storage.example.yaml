@@ -1,0 +1,64 @@
+# Storage machine. Normally created and edited by:
+#   storage share <folder> -client <client-ID> -server <server-ip>
+# A running "storage run" picks up edits to this file automatically.
+# Windows paths look like D:\Shares\Data.
+name: storage-01
+key_file: /etc/storage-tunnel/storage.key   # this machine's identity (its ID); created automatically
+
+server:
+  address: 203.0.113.10:7443
+  # Backup relays used while the main one is down (agents return to the
+  # main server once it answers). They must use a copy of the main server's
+  # server.crt and server.key.
+  # backups: ["203.0.113.20:7443"]
+  transport: tls          # must match the server
+  tls:
+    pin_sha256: ""        # learned on first connect
+  connections: 8          # parallel connections; file data is spread over them
+  dial_timeout: 10s
+  heartbeat: 10s
+  max_reconnect_delay: 15s
+
+# End-to-end encryption between this storage and every client (TLS 1.3,
+# hardware AES when both CPUs support it). Clients follow this setting.
+# Toggle with: storage encrypt on|off
+encrypt: true
+
+# Compression of data and listings that shrink, when the client asks for it
+# (client setting transfer.compression). off = never compress.
+compression: on
+
+# Clients on the same network connect straight to this storage (mutual TLS
+# with the same identity keys; only clients it shares with are accepted)
+# and fall back to the relay when that fails. Open the port in the firewall.
+direct:
+  listen: ":7444"         # "off" = always through the relay
+  # addresses: ["nas.lan:7444"]   # announce these instead of this PC's own IPs
+
+shares:
+  - name: raw
+    path: /var/lib/raw
+    read_only: false      # true = read-only for every client
+    quota_bytes: 0        # 0 = report the real disk size
+    clients:
+      - id: ABCD-EFGH-IJKL-MNOP-QRST   # from "client init" / "client id"
+        drive: Raw Data                # partition name on this client (default: share name)
+      - id: UVWX-YZ23-4567-ABCD-EFGH
+        read_only: true
+    # Created automatically; give it to replica storages:
+    #   storage replicate <folder> -replica-id <this ID> -server <ip>
+    replica_id: QRST-UVWX-YZ23-4567-ABCD-K7Q2-XW3D-PL4M-N2B5
+  # This folder keeps a copy of another storage's folder. It accepts only
+  # new files/folders and writes from that folder's clients.
+  - name: archive-copy
+    path: /var/lib/archive-copy
+    replica_of: EFGH-IJKL-MNOP-QRST-UVWX-ABCD-EFGH-IJKL-MNOP
+
+log:
+  level: info             # console / service journal: debug | info | warn | error
+  format: text            # text | json
+  # Warnings and errors also go to daily files <dir>/<role>_YYYYMMDD.log,
+  # kept for keep_days days (today included). dir: "-" disables them.
+  dir: /var/log/storage-tunnel   # Windows: C:\ProgramData\storage-tunnel\logs
+  file_level: warn
+  keep_days: 30

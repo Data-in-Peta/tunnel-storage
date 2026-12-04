@@ -1,0 +1,35 @@
+# Build output (scripts/build.sh, scripts/release.sh)
+/dist/
+# Binaries from a plain `go build` in the repo root
+/server
+/storage
+/client
+*.exe
+*.test
+*.out
+
+# Downloaded runtime dependencies (scripts/fetch-deps.sh re-downloads them)
+/deps/
+
+# Secrets: device credentials, keys and certificates. Never commit them.
+test-devices.txt
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+# Real configs; only the *.example.yaml files are tracked
+/configs/*.yaml
+!/configs/*.example.yaml
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Local change log for git_push.sh
+CHANGELOG.pending.md

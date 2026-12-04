@@ -1,0 +1,46 @@
+# Public server. Normally created by: server init -public <ip>
+public_address: 203.0.113.10:7443
+listen: ":7443"
+transport: tls            # tls | none
+handshake_timeout: 10s
+
+# Missing certificate/key files (and their folders) are created
+# automatically as a self-signed pair on start. Defaults: server.crt and
+# server.key next to this file, named after public_address.
+tls:
+  cert_file: /etc/storage-tunnel/server.crt
+  key_file: /etc/storage-tunnel/server.key
+  hosts: [203.0.113.10]
+
+# Optional: only these storage/client IDs may connect (empty = any ID;
+# storages still decide which clients see their folders). Reloaded live.
+allow: []
+
+# Live directory of connected machines for "server status" and Prometheus
+# metrics at /metrics (loopback only; "off" disables it).
+admin_listen: "127.0.0.1:7480"
+
+# true on a backup relay (agents list it under server.backups): agents use
+# it only while the main server is down, so leaving it is not reported as
+# being offline. Give it a copy of the main server's server.crt/server.key.
+standby: false
+
+# Notifications when something needs attention: a storage or client offline
+# or silent, a folder waiting for its disk, a disk over 95% full, a replica
+# down, a clock off by 30 s or more. Each problem is sent once when it has
+# lasted "delay", and again when it is resolved. Try it: server test-alert
+alerts:
+  # webhook: https://hooks.slack.com/services/...   # JSON POST (Slack, Teams, Discord)
+  # command: ["/usr/local/bin/notify-admin"]        # gets ST_ALERT_* variables
+  delay: 1m
+  repeat: 0s              # re-send open problems after this long (0 = never)
+  # ignore: [client]      # skip by role (client, storage, folder) or kind (offline, silent, clock)
+
+log:
+  level: info             # console / service journal: debug | info | warn | error
+  format: text            # text | json
+  # Warnings and errors also go to daily files <dir>/<role>_YYYYMMDD.log,
+  # kept for keep_days days (today included). dir: "-" disables them.
+  dir: /var/log/storage-tunnel   # Windows: C:\ProgramData\storage-tunnel\logs
+  file_level: warn
+  keep_days: 30

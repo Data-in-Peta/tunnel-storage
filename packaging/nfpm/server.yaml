@@ -1,0 +1,26 @@
+# nfpm package definition (scripts/release.sh fills the variables).
+name: storage-tunnel-server
+arch: ${PKG_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+section: net
+priority: optional
+maintainer: storage-tunnel
+description: "Public relay of storage-tunnel: storages and clients connect to it from behind NAT"
+license: Proprietary
+contents:
+  - src: ${BIN_DIR}/server
+    dst: /opt/storage-tunnel/bin/server
+    file_info:
+      mode: 0755
+  - src: /opt/storage-tunnel/bin/server
+    dst: /usr/bin/storage-tunnel-server
+    type: symlink
+  - src: packaging/nfpm/profile.sh
+    dst: /etc/profile.d/storage-tunnel-server.sh
+    type: config|noreplace
+  - src: configs/server.example.yaml
+    dst: /usr/share/doc/storage-tunnel-server/server.example.yaml
+scripts:
+  postinstall: packaging/nfpm/postinstall-server.sh
+  preremove: packaging/nfpm/preremove-server.sh

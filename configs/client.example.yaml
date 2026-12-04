@@ -1,0 +1,54 @@
+# Client PC. Normally created by: client init -server <server-ip>
+# Storages and shares granted to this PC are added automatically.
+name: client-pc
+# Created automatically when missing.
+key_file: /etc/storage-tunnel/client.key        # this PC's identity (its ID)
+data_dir: /var/lib/storage-tunnel/queues        # changes queued while a storage is offline
+                                                # Windows default: %TEMP%\storage-tunnel
+
+server:
+  address: 203.0.113.10:7443
+  # Backup relays used while the main one is down (agents return to the
+  # main server once it answers). They must use a copy of the main server's
+  # server.crt and server.key.
+  # backups: ["203.0.113.20:7443"]
+  transport: tls
+  tls:
+    pin_sha256: ""        # learned on first connect
+  connections: 8          # parallel connections; file data is spread over them
+
+auto_accept: true         # add new storages/shares that grant this PC
+
+transfer:
+  workers: 8              # parallel transfer threads per storage (1..64)
+  chunk_size: 1048576     # bytes per request; big files are split into chunks
+  # zstd compression of data and listings that shrink (skipped for data
+  # that does not, e.g. video or zip files):
+  # auto = through the relay only, on = also on direct LAN links, off
+  compression: auto
+
+storages:
+  - id: QRST-UVWX-YZ23-4567-ABCD
+    name: storage-01
+    mounts:
+      - share: raw
+        target: /mnt/raw  # Windows: X:
+        volume_name: raw
+        read_only: false
+
+# How often to ask the server which replicas of the storages' folders are
+# healthy; written files and folders are also sent to those (1s..10m).
+replica_check_interval: 10s
+
+# on = connect straight to storages on the same network when they allow it
+# (falls back to the relay); off = always through the relay.
+direct: on
+
+log:
+  level: info             # console / service journal: debug | info | warn | error
+  format: text            # text | json
+  # Warnings and errors also go to daily files <dir>/<role>_YYYYMMDD.log,
+  # kept for keep_days days (today included). dir: "-" disables them.
+  dir: /var/log/storage-tunnel   # Windows: C:\ProgramData\storage-tunnel\logs
+  file_level: warn
+  keep_days: 30
